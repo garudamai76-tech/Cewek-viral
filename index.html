@@ -1,127 +1,835 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vidoy - Video Player</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            background-color: #0b0c10;
-            color: #ffffff;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRIPLE X - Video Collection</title>
+
+<style>
+:root{
+  --bg:#09090f;
+  --panel:#151320;
+  --panel2:#201a30;
+  --purple:#8b45d6;
+  --purple2:#b36aff;
+  --text:#f5f2fa;
+  --muted:#a9a2b5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+
+header{
+  height:66px;background:#11101a;border-bottom:1px solid #292235;
+  display:flex;align-items:center;gap:15px;padding:0 20px;
+  position:sticky;top:0;z-index:20
+}
+.menu-btn{border:0;background:transparent;color:white;font-size:27px;width:38px}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.logo span,.side-title span{color:var(--purple2)}
+.header-links{display:flex;gap:22px;margin-left:25px}
+.header-links button{background:none;border:0;color:#c9c2d2;font-size:14px}
+.header-links button:hover{color:var(--purple2)}
+.search-box{margin-left:auto;width:min(300px,35vw);position:relative}
+.search-box input{
+  width:100%;padding:11px 14px 11px 38px;border-radius:8px;
+  border:1px solid #352a48;background:#201b2c;color:white;outline:none
+}
+.search-box input:focus{border-color:var(--purple)}
+.search-icon{position:absolute;left:12px;top:9px;color:#b9a5d3;font-size:18px}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:29;
+  opacity:0;visibility:hidden;transition:.45s
+}
+.overlay.show{opacity:1;visibility:visible}
+.sidebar{
+  position:fixed;z-index:30;left:0;top:0;width:275px;height:100vh;
+  padding:22px;background:#15111f;border-right:1px solid #352444;
+  transform:translateX(-105%);visibility:hidden;
+  transition:transform .65s cubic-bezier(.22,.61,.36,1),visibility .65s
+}
+.sidebar.open{transform:translateX(0);visibility:visible}
+.side-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.side-title{font-size:22px;font-weight:900}
+.close-side{border:0;background:transparent;color:white;font-size:27px}
+.side-menu{display:flex;flex-direction:column;gap:9px}
+.side-menu button{
+  padding:14px;text-align:left;border:0;border-radius:8px;
+  background:transparent;color:#d2c9df;font-size:15px
+}
+.side-menu button:hover,.side-menu button.active{background:#342044;color:white}
+.side-heading{color:#8f849f;font-size:11px;letter-spacing:1.5px;margin:25px 0 10px}
+
+main{width:min(1400px,100%);margin:auto;padding:22px}
+
+.featured{
+  background:linear-gradient(135deg,#21172e,#11101a);
+  border:1px solid #342544;border-radius:13px;overflow:hidden;margin-bottom:30px
+}
+.featured-head{
+  padding:16px 18px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px
+}
+.featured-head h2{font-size:18px}
+.featured-head span{color:var(--purple2)}
+.player-wrap{
+  position:relative;width:100%;aspect-ratio:16/9;
+  background:#050408;overflow:hidden
+}
+.player-placeholder{
+  position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;flex-direction:column;gap:14px;
+  background:radial-gradient(circle at center,#38204f 0,#171020 45%,#07060a 100%);
+  text-align:center;padding:20px
+}
+.play-big{
+  width:66px;height:66px;border-radius:50%;background:var(--purple);
+  color:white;border:0;font-size:28px;padding-left:5px
+}
+.player-placeholder p{color:#d8cde5;font-size:14px}
+#mainPlayer{
+  display:none;position:absolute;inset:0;width:100%;height:100%;
+  border:0;background:black
+}
+.expand-btn{
+  position:absolute;z-index:5;right:12px;bottom:12px;
+  background:rgba(0,0,0,.8);color:white;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:7px;padding:10px 13px;font-size:17px
+}
+.expand-btn:hover{background:var(--purple)}
+.player-info{
+  padding:15px 18px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px
+}
+.player-info h3{font-size:16px}
+.player-info p{color:var(--muted);font-size:12px;margin-top:5px}
+.player-actions{display:flex;gap:8px}
+.action-btn{
+  border:1px solid #49345e;color:white;background:#271b37;
+  padding:9px 12px;border-radius:7px
+}
+
+.section-title{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:28px 0 16px;gap:10px
+}
+.section-title h2{font-size:19px}
+.section-title small{color:var(--muted)}
+.video-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.video-card{
+  background:var(--panel);border:1px solid #282235;border-radius:10px;
+  overflow:hidden;transition:.2s;cursor:pointer
+}
+.video-card:hover{transform:translateY(-4px);border-color:var(--purple)}
+.thumbnail{position:relative;aspect-ratio:16/10;background:#30203c;overflow:hidden}
+.thumbnail img{width:100%;height:100%;object-fit:cover;display:block}
+.video-number{
+  position:absolute;left:9px;bottom:9px;background:rgba(0,0,0,.75);
+  padding:5px 8px;border-radius:5px;font-size:11px
+}
+.favorite-btn{
+  position:absolute;right:9px;top:9px;background:rgba(0,0,0,.75);
+  border:0;color:white;border-radius:50%;width:31px;height:31px;font-size:17px
+}
+.favorite-btn.saved{color:#ff4f8b}
+.video-details{padding:12px}
+.video-details h3{font-size:14px;margin-bottom:7px;line-height:1.4}
+.video-details p{font-size:11px;color:var(--muted)}
+.video-category{
+  display:inline-block;margin-top:9px;font-size:10px;color:#d8b8ff;
+  background:#30203f;padding:5px 8px;border-radius:5px
+}
+.pagination{display:flex;justify-content:center;gap:8px;margin:28px 0;flex-wrap:wrap}
+.pagination button{
+  background:#1c1728;color:white;border:1px solid #3a2b4b;
+  border-radius:7px;padding:10px 14px
+}
+.pagination button.active,.pagination button:hover{
+  background:var(--purple);border-color:var(--purple)
+}
+.pagination button:disabled{opacity:.35;cursor:not-allowed}
+.empty-message{color:var(--muted);text-align:center;padding:35px 10px;grid-column:1/-1}
+footer{
+  border-top:1px solid #292235;text-align:center;color:#81788e;
+  padding:25px 15px;font-size:12px;margin-top:40px
+}
+
+/* In-Page Push Percakapan di Tengah Layar */
+.push-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.65);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:60
+}
+.push-backdrop.show{display:flex}
+.inpage-chat-push{
+  position:relative;
+  width:min(430px,95vw);
+  background:linear-gradient(155deg,#231736,#13101d);
+  border:1px solid #63408a;
+  border-radius:16px;
+  padding:16px;
+  box-shadow:0 20px 50px rgba(0,0,0,.72);
+  animation:pushPop .22s ease-out
+}
+@keyframes pushPop{
+  from{transform:scale(.92);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.chat-header{
+  display:flex;align-items:center;gap:10px;
+  padding-bottom:11px;margin-bottom:12px;
+  border-bottom:1px solid rgba(255,255,255,.09);
+  padding-right:28px
+}
+.chat-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--purple);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:bold;flex-shrink:0
+}
+.chat-meta strong{display:block;font-size:13px;color:#fff}
+.chat-meta span{font-size:11px;color:#6be69d}
+.chat-thread{
+  display:flex;flex-direction:column;gap:9px;
+  cursor:pointer
+}
+.bubble{
+  max-width:88%;padding:10px 12px;border-radius:12px;
+  font-size:13px;line-height:1.45
+}
+.bubble.ask{
+  align-self:flex-start;
+  background:#272038;color:#e7e0f2;
+  border-bottom-left-radius:4px
+}
+.bubble.ask small{
+  display:block;font-size:10px;color:#b8acc9;margin-bottom:3px;font-weight:bold
+}
+.bubble.reply{
+  align-self:flex-end;
+  background:linear-gradient(135deg,#8b45d6,#682cb0);
+  color:#fff;border-bottom-right-radius:4px
+}
+.bubble.reply small{
+  display:block;font-size:10px;color:#f1dcff;margin-bottom:3px;font-weight:bold
+}
+.chat-cta{
+  margin-top:12px;width:100%;padding:10px 12px;
+  border:0;border-radius:9px;background:#9a52e8;
+  color:#fff;font-size:13px;font-weight:bold
+}
+.chat-cta:hover{background:#b36aff}
+.push-close{
+  position:absolute;top:11px;right:11px;
+  width:28px;height:28px;border-radius:50%;
+  border:1px solid #4c3664;background:#261a36;
+  color:#e8dff5;font-size:16px;line-height:1;
+  display:flex;align-items:center;justify-content:center
+}
+.push-close:hover{background:#8b45d6;color:#fff}
+
+.player-wrap:fullscreen,
+.player-wrap:-webkit-full-screen{
+  width:100vw!important;height:100vh!important;
+  max-width:none!important;max-height:none!important;
+  aspect-ratio:auto!important;border-radius:0;background:#000
+}
+.player-wrap:fullscreen #mainPlayer,
+.player-wrap:-webkit-full-screen #mainPlayer{
+  width:100%;height:100%
+}
+
+@media(max-width:900px){
+  .video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .header-links{display:none}
+}
+@media(max-width:600px){
+  header{padding:0 12px;gap:9px;height:59px}
+  .logo{font-size:19px}
+  .search-box{width:auto;flex:1}
+  .search-box input{padding:9px 8px 9px 32px;font-size:12px}
+  .search-icon{top:7px;left:10px;font-size:16px}
+  main{padding:13px}
+  .video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .video-details{padding:9px}
+  .video-details h3{font-size:12px}
+  .featured-head{padding:13px}
+  .featured-head h2{font-size:15px}
+  .player-info{padding:12px}
+  .player-info h3{font-size:13px}
+  .action-btn{padding:8px;font-size:12px}
+  .expand-btn{right:8px;bottom:8px;padding:8px 10px;font-size:12px}
+}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
 
-    <!-- Header / Navbar -->
-    <header class="w-full py-4 px-6 md:px-12 flex items-center justify-between border-b border-gray-800/50">
-        <div class="flex items-center gap-2">
-            <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white p-2 rounded-lg flex items-center justify-center font-bold text-xl shadow-lg shadow-pink-500/20">
-                <i class="fa-solid fa-play text-sm"></i>
-            </div>
-            <span class="text-2xl font-black tracking-wider italic">vidoy</span>
-        </div>
-        <div>
-            <button class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-medium px-5 py-2.5 rounded-full flex items-center gap-2 shadow-lg shadow-pink-500/20 transition-all duration-200">
-                <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload
-            </button>
-        </div>
-    </header>
+<body>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6">
-        
-        <!-- Video Player Container -->
-        <div class="relative w-full aspect-[9/16] md:aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl border border-gray-800 group flex items-center justify-center">
-            
-            <!-- Video Thumbnail -->
-            <img src="https://i.ibb.co.com/7dfrRv4k/1793129144788.jpg" alt="Video Cover" class="absolute inset-0 w-full h-full object-cover opacity-80">
-            
-            <!-- Dark Gradient Overlay -->
-            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40"></div>
+<header>
+  <button class="menu-btn" onclick="toggleSidebar()" aria-label="Buka menu">☰</button>
+  <div class="logo">TRIPLE <span>X</span></div>
+  <nav class="header-links">
+    <button onclick="showAll()">Home</button>
+    <button onclick="showAll()">All Videos</button>
+    <button onclick="filterCategory('Popular')">Popular</button>
+  </nav>
+  <div class="search-box">
+    <span class="search-icon">⌕</span>
+    <input id="searchInput" type="search" placeholder="Cari video..." oninput="searchVideos()">
+  </div>
+</header>
 
-            <!-- Top Controls -->
-            <div class="absolute top-4 right-4 flex items-center gap-4 text-white">
-                <button class="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center hover:bg-black/60 transition">
-                    <i class="fa-solid fa-volume-high"></i>
-                </button>
-                <button class="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center hover:bg-black/60 transition">
-                    <i class="fa-solid fa-gear"></i>
-                </button>
-            </div>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
 
-            <!-- Center Big Play Button (Redirect to Exastream) -->
-            <button onclick="redirectToExastream()" class="absolute w-16 h-16 md:w-20 md:h-20 bg-pink-500 hover:bg-pink-600 rounded-full flex items-center justify-center text-white shadow-xl shadow-pink-500/40 transition transform hover:scale-105 cursor-pointer">
-                <i class="fa-solid fa-play text-2xl md:text-3xl ml-1"></i>
-            </button>
+<aside class="sidebar" id="sidebar">
+  <div class="side-top">
+    <div class="side-title">TRIPLE <span>X</span></div>
+    <button class="close-side" onclick="closeSidebar()">×</button>
+  </div>
+  <div class="side-menu">
+    <button class="active" onclick="showAll();closeSidebar()">⌂ &nbsp; Home</button>
+    <button onclick="showAll();closeSidebar()">▣ &nbsp; All Videos</button>
+    <button onclick="filterCategory('Popular');closeSidebar()">★ &nbsp; Popular</button>
+    <button onclick="filterCategory('Latest');closeSidebar()">◷ &nbsp; Latest</button>
+    <button onclick="showFavorites();closeSidebar()">♡ &nbsp; Favorites</button>
 
-            <!-- Watermark Text -->
-            <div class="absolute bottom-16 left-6 text-sm text-gray-200 font-medium">
-                Ini Pak Sean Hall.
-            </div>
+    <div class="side-heading">CATEGORIES</div>
+    <button onclick="filterCategory('Featured');closeSidebar()">✦ &nbsp; Featured</button>
+    <button onclick="filterCategory('Other');closeSidebar()">▤ &nbsp; Other</button>
 
-            <!-- Bottom Controls Bar -->
-            <div class="absolute bottom-0 left-0 right-0 p-4 flex flex-col gap-2 bg-gradient-to-t from-black/90 to-transparent">
-                <div class="flex items-center gap-3">
-                    <button class="text-white hover:text-pink-400 transition">
-                        <i class="fa-solid fa-play text-sm"></i>
-                    </button>
-                    <!-- Progress Bar (Digeser ke kiri pol) -->
-                    <div class="flex-1 relative h-1.5 bg-white/30 rounded-full cursor-pointer">
-                        <div class="absolute top-0 left-0 h-full w-[0%] bg-pink-500 rounded-full"></div>
-                        <div class="absolute top-1/2 left-0 -translate-y-1/2 w-3 h-3 bg-pink-500 rounded-full shadow"></div>
-                    </div>
-                    <!-- Waktu Diubah Menjadi 23:47 -->
-                    <span class="text-xs text-gray-300 font-mono">23:47</span>
-                    <div class="flex items-center gap-3 text-gray-300">
-                        <button class="hover:text-white transition"><i class="fa-solid fa-up-right-from-square"></i></button>
-                        <button class="hover:text-white transition"><i class="fa-solid fa-expand"></i></button>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="side-heading">SETTINGS</div>
+    <button onclick="toggleCompact();closeSidebar()">⚙ &nbsp; Compact View</button>
+    <button onclick="resetFavorites();closeSidebar()">↻ &nbsp; Reset Favorites</button>
+  </div>
+</aside>
 
-        <!-- Video Title -->
-        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white leading-snug">
-            Main Sama Teman Sekolah  !!
-        </h1>
+<main>
+  <section class="featured">
+    <div class="featured-head">
+      <h2><span>▶</span> Featured Video</h2>
+      <small id="playerStatus">Video Player</small>
+    </div>
 
-        <!-- Metadata Badges -->
-        <div class="flex flex-wrap items-center gap-3 text-sm text-gray-300">
-            <div class="flex items-center gap-2 bg-[#161821] border border-gray-800 px-4 py-2.5 rounded-xl">
-                <i class="fa-regular fa-clock text-pink-500"></i>
-                <span>23:47</span>
-            </div>
-            <div class="flex items-center gap-2 bg-[#161821] border border-gray-800 px-4 py-2.5 rounded-xl">
-                <i class="fa-solid fa-database text-pink-500"></i>
-                <span>26.9 MB</span>
-            </div>
-            <div class="flex items-center gap-2 bg-[#161821] border border-gray-800 px-4 py-2.5 rounded-xl">
-                <i class="fa-regular fa-eye text-pink-500"></i>
-                <span>927k views</span>
-            </div>
-        </div>
+    <div class="player-wrap" id="playerWrap">
+      <div class="player-placeholder" id="playerPlaceholder">
+        <button class="play-big" onclick="playCurrentVideo()">▶</button>
+        <h3 id="placeholderTitle">Welcome to TRIPLE X</h3>
+        <p>Pilih video dari koleksi untuk mulai menonton</p>
+      </div>
 
-        <div class="inline-flex items-center gap-2.5 bg-[#161821] border border-gray-800 px-4 py-2.5 rounded-xl w-fit text-sm text-gray-300">
-            <i class="fa-regular fa-calendar text-pink-500"></i>
-            <span>12 September 2026</span>
-        </div>
+      <iframe
+        id="mainPlayer"
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen
+        webkitallowfullscreen
+        mozallowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin">
+      </iframe>
 
-    </main>
+      <button class="expand-btn" onclick="expandPlayer()" title="Perbesar video">
+        ⛶ Perbesar
+      </button>
+    </div>
 
-    <!-- JavaScript untuk Redirect ke Exastream -->
-    <script>
-        function redirectToExastream() {
-            window.location.href = 'https://trbnvideo.live/v/O6iFeyex';
-        }
-    </script>
+    <div class="player-info">
+      <div>
+        <h3 id="currentTitle">Belum ada video dipilih</h3>
+        <p id="currentDescription">Pilih salah satu video di bawah</p>
+      </div>
+      <div class="player-actions">
+        <button class="action-btn" onclick="playCurrentVideo()">▶ Putar</button>
+      </div>
+    </div>
+  </section>
 
-    <!-- Skrip Popunder Adsterra -->
-    <script src="https://pl31329010.profitableratecpmnetwork.com/0d/46/4d/0d464d59339b563e7d92eec0076a9552.js"></script>
+  <div class="section-title">
+    <h2 id="listTitle">All Videos</h2>
+    <small id="videoCount">16 Videos</small>
+  </div>
+
+  <div class="video-grid" id="videoGrid"></div>
+  <div class="pagination" id="pagination"></div>
+</main>
+
+<!-- In-Page Push Percakapan di Tengah Layar -->
+<div class="push-backdrop" id="pushBackdrop">
+  <div class="inpage-chat-push" role="dialog" aria-modal="true" aria-labelledby="chatSenderName">
+    <button class="push-close" id="pushCloseBtn" aria-label="Tutup">×</button>
+
+    <div class="chat-header">
+      <div class="chat-avatar" id="chatAvatar">R</div>
+      <div class="chat-meta">
+        <strong id="chatSenderName">Raka Pratama</strong>
+        <span>● Sedang aktif membalas</span>
+      </div>
+    </div>
+
+    <div class="chat-thread" id="chatThreadClick">
+      <div class="bubble ask">
+        <small id="askLabel">Raka:</small>
+        <span id="askText">Bang, beneran lagi gacor malem ini? Link yang tadi masih jalan?</span>
+      </div>
+      <div class="bubble reply">
+        <small id="replyLabel">Admin / Rekan:</small>
+        <span id="replyText">Masih aktif banget barusan cair, langsung cek aja lewat link di bawah sebelum ganti sesi.</span>
+      </div>
+    </div>
+
+    <button class="chat-cta" id="chatCtaBtn">Buka Link Sekarang →</button>
+  </div>
+</div>
+
+<footer>© 2026 TRIPLE X — Video Collection</footer>
+
+<script>
+const SMARTLINK_URL = "https://www.profitableratecpmnetwork.com/hh55phupz7?key=035891703dff41ba6e0911050a5989af";
+
+// Dialog tanya-jawab saling menyambung
+const chatConversations = [
+  {
+    avatar: "R",
+    sender: "Raka Pratama",
+    askName: "Raka:",
+    ask: "Bang, beneran lagi gacor malem ini? Link yang tadi masih jalan?",
+    replyName: "Admin:",
+    reply: "Masih aktif banget barusan cair, langsung cek aja lewat link di bawah sebelum ganti sesi.",
+    cta: "Cek Link Sekarang →"
+  },
+  {
+    avatar: "D",
+    sender: "Dimas Aditya",
+    askName: "Dimas:",
+    ask: "Sesi jam segini enak main di mana bro? Barusan temen gue baru WD.",
+    replyName: "Dimas:",
+    reply: "Tadi gue buka lewat jalur yang sama juga langsung masuk, klik aja di bawah buat liat.",
+    cta: "Lihat Jalur Aktif →"
+  },
+  {
+    avatar: "F",
+    sender: "Fajar Nugroho",
+    askName: "Fajar:",
+    ask: "Emang beneran nggak lemot kalau dibuka sekarang? Tadi sempet nyangkut.",
+    replyName: "Support:",
+    reply: "Udah lancar jaya bos, server barusan di-refresh. Coba buka langsung dari tombol di bawah.",
+    cta: "Buka Server Sekarang →"
+  },
+  {
+    avatar: "A",
+    sender: "Aldi Saputra",
+    askName: "Aldi:",
+    ask: "Ada info terbaru nggak buat hari ini? Takut ketinggalan momen.",
+    replyName: "Aldi:",
+    reply: "Barusan di-update infonya, mending langsung intip sekarang daripada kelewat.",
+    cta: "Intip Info Terbaru →"
+  }
+];
+
+let chatIndex = 0;
+
+function openSmartlink(){
+  const newTab = window.open(SMARTLINK_URL, "_blank", "noopener,noreferrer");
+  if(!newTab){
+    window.location.href = SMARTLINK_URL;
+  }
+}
+
+function showCenterChatPush(){
+  const backdrop = document.getElementById("pushBackdrop");
+  const convo = chatConversations[chatIndex % chatConversations.length];
+  chatIndex++;
+
+  document.getElementById("chatAvatar").textContent = convo.avatar;
+  document.getElementById("chatSenderName").textContent = convo.sender;
+  document.getElementById("askLabel").textContent = convo.askName;
+  document.getElementById("askText").textContent = convo.ask;
+  document.getElementById("replyLabel").textContent = convo.replyName;
+  document.getElementById("replyText").textContent = convo.reply;
+  document.getElementById("chatCtaBtn").textContent = convo.cta;
+
+  backdrop.classList.add("show");
+}
+
+function hideCenterPush(){
+  document.getElementById("pushBackdrop").classList.remove("show");
+}
+
+// Klik bubble percakapan atau tombol CTA -> buka smartlink
+document.getElementById("chatThreadClick").addEventListener("click", () => {
+  openSmartlink();
+});
+
+document.getElementById("chatCtaBtn").addEventListener("click", () => {
+  openSmartlink();
+});
+
+// Klik tombol tutup (×) -> arahkan ke smartlink dulu baru tutup popup
+document.getElementById("pushCloseBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  openSmartlink();
+  hideCenterPush();
+});
+
+// Muncul otomatis di tengah layar setiap 15 detik sekali
+setInterval(() => {
+  const isOpen = document.getElementById("pushBackdrop").classList.contains("show");
+  if(!isOpen){
+    showCenterChatPush();
+  }
+}, 15000);
+
+const videos = [
+  {
+    id:1,
+    title:"Momen Sederhana di Kamar",
+    url:"https://playmogo.com/e/yqscs45yiqab",
+    thumbnail:"https://i.ibb.co.com/3mr8M7v7/1793767600887.jpg",
+    category:"Popular"
+  },
+  {
+    id:2,
+    title:"Pertemuan Tak Terduga",
+    url:"https://playmogo.com/e/8sxm03erz1mk",
+    thumbnail:"https://i.ibb.co.com/9mBnCGtS/1793767589103.jpg",
+    category:"Latest"
+  },
+  {
+    id:3,
+    title:"Malam Penuh Cerita",
+    url:"https://playmogo.com/e/bkbqktop5wtn",
+    thumbnail:"https://i.ibb.co.com/M52PQp5p/1793767574587.jpg",
+    category:"Featured"
+  },
+  {
+    id:4,
+    title:"Kisah di Balik Senyum",
+    url:"https://playmogo.com/e/fmbwdd55smdu",
+    thumbnail:"https://i.ibb.co.com/0VXctt0x/1793767508529.jpg",
+    category:"Other"
+  },
+  {
+    id:5,
+    title:"Suasana Santai di Rumah",
+    url:"https://playmogo.com/e/ara3mb64472j",
+    thumbnail:"https://i.ibb.co.com/v4gL0StF/1793767490790.jpg",
+    category:"Popular"
+  },
+  {
+    id:6,
+    title:"Percakapan di Ruang Tamu",
+    url:"https://playmogo.com/e/pdgdcwod27d7",
+    thumbnail:"https://i.ibb.co.com/xKxy1wqZ/1793767469519.jpg",
+    category:"Latest"
+  },
+  {
+    id:7,
+    title:"Potret Kasual Hari Ini",
+    url:"https://playmogo.com/e/zljj05441202",
+    thumbnail:"https://i.ibb.co.com/v6tCJFCc/1793767451951.jpg",
+    category:"Featured"
+  },
+  {
+    id:8,
+    title:"Dua Cerita dalam Satu Ruang",
+    url:"https://playmogo.com/e/2xen6gyfm5l3",
+    thumbnail:"https://i.ibb.co.com/DPBQHxhZ/1793767445024.jpg",
+    category:"Other"
+  },
+  {
+    id:9,
+    title:"Pesona dalam Balutan Elegan",
+    url:"https://playmogo.com/e/w7vijv8qftg7",
+    thumbnail:"https://i.ibb.co.com/LhY0hZpK/adb5c19a3fa43908058f009dd4ee995a.jpg",
+    category:"Popular"
+  },
+  {
+    id:10,
+    title:"Waktu Bersama di Kamar",
+    url:"https://playmogo.com/e/xlgq6tb3zrl7",
+    thumbnail:"https://i.ibb.co/2H47tZc/IMG-20261104-100540-372.jpg",
+    category:"Latest"
+  },
+  {
+    id:11,
+    title:"Momen Kebersamaan Keluarga",
+    url:"https://playmogo.com/e/thxw1i5pvw1g",
+    thumbnail:"https://i.ibb.co/Z6qpYMWZ/IMG-20261104-100544-611.jpg",
+    category:"Featured"
+  },
+  {
+    id:12,
+    title:"Senyum Manis Berbalut Hijab",
+    url:"https://playmogo.com/e/delcb45crm7l",
+    thumbnail:"https://i.ibb.co.com/cS2QGnLf/e89771e819d28a1ae0388d2af852d2f9.jpg",
+    category:"Other"
+  },
+  {
+    id:13,
+    title:"Kebersamaan Menjelang Malam",
+    url:"https://playmogo.com/e/eq74tzklx54o",
+    thumbnail:"https://i.ibb.co.com/4ZsVhJkR/1790091907304.jpg",
+    category:"Popular"
+  },
+  {
+    id:14,
+    title:"Ekspresi Manis dari Dekat",
+    url:"https://playmogo.com/e/iik4jwgwzxi2",
+    thumbnail:"https://i.ibb.co.com/qMDYTsbY/ae5557d0a21d9be9169a2019329f8e5d.jpg",
+    category:"Latest"
+  },
+  {
+    id:15,
+    title:"Cerita Berdua di Rumah",
+    url:"https://playmogo.com/e/h223ilxgqbpr",
+    thumbnail:"https://i.ibb.co.com/7dfrRv4k/1793129144788.jpg",
+    category:"Featured"
+  },
+  {
+    id:16,
+    title:"Momen Santai Berdua",
+    url:"https://playmogo.com/e/qnwfkzypziw6",
+    thumbnail:"https://i.ibb.co/4wsHyS8n/1793065681242.jpg",
+    category:"Other"
+  }
+];
+
+const perPage=4;
+let currentPage=1;
+let currentVideos=[...videos];
+let currentVideo=null;
+let favorites=[];
+let compactMode=false;
+
+const grid=document.getElementById("videoGrid");
+const player=document.getElementById("mainPlayer");
+const placeholder=document.getElementById("playerPlaceholder");
+
+function toggleSidebar(){
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+
+function closeSidebar(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+}
+
+function renderVideos(){
+  grid.innerHTML="";
+  const start=(currentPage-1)*perPage;
+  const pageVideos=currentVideos.slice(start,start+perPage);
+
+  document.getElementById("videoCount").textContent=currentVideos.length+" Videos";
+
+  if(pageVideos.length===0){
+    grid.innerHTML='<div class="empty-message">Video tidak ditemukan.</div>';
+    renderPagination();
+    return;
+  }
+
+  pageVideos.forEach(video=>{
+    const isFavorite=favorites.includes(video.id);
+    const card=document.createElement("div");
+    card.className="video-card";
+
+    card.innerHTML=`
+      <div class="thumbnail">
+        <img
+          src="${video.thumbnail}"
+          alt="${video.title}"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='https://placehold.co/640x400/30203c/ffffff?text=VIDEO+${video.id}'">
+        <span class="video-number">VIDEO ${String(video.id).padStart(2,"0")}</span>
+        <button class="favorite-btn ${isFavorite?"saved":""}"
+          onclick="event.stopPropagation();toggleFavorite(${video.id})"
+          aria-label="Favorit">
+          ${isFavorite?"♥":"♡"}
+        </button>
+      </div>
+      <div class="video-details">
+        <h3>${video.title}</h3>
+        <p>TRIPLE X Collection</p>
+        <span class="video-category">${video.category}</span>
+      </div>
+    `;
+
+    // Buka smartlink dulu sebelum memilih & memuat video
+    card.addEventListener("click",()=>{
+      openSmartlink();
+      selectVideo(video);
+    });
+    grid.appendChild(card);
+  });
+
+  renderPagination();
+}
+
+function renderPagination(){
+  const pagination=document.getElementById("pagination");
+  pagination.innerHTML="";
+  const totalPages=Math.ceil(currentVideos.length/perPage);
+  if(totalPages<=1)return;
+
+  const previous=document.createElement("button");
+  previous.textContent="‹";
+  previous.disabled=currentPage===1;
+  previous.onclick=()=>changePage(currentPage-1);
+  pagination.appendChild(previous);
+
+  for(let i=1;i<=totalPages;i++){
+    const button=document.createElement("button");
+    button.textContent=i;
+    if(i===currentPage)button.classList.add("active");
+    button.onclick=()=>changePage(i);
+    pagination.appendChild(button);
+  }
+
+  const next=document.createElement("button");
+  next.textContent="›";
+  next.disabled=currentPage===totalPages;
+  next.onclick=()=>changePage(currentPage+1);
+  pagination.appendChild(next);
+}
+
+function changePage(page){
+  const totalPages=Math.ceil(currentVideos.length/perPage);
+  if(page<1||page>totalPages)return;
+  currentPage=page;
+  renderVideos();
+  document.querySelector(".section-title").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+function selectVideo(video){
+  currentVideo=video;
+  document.getElementById("currentTitle").textContent=video.title;
+  document.getElementById("currentDescription").textContent=
+    "TRIPLE X Collection • "+video.category;
+  document.getElementById("placeholderTitle").textContent=video.title;
+
+  player.style.display="block";
+  placeholder.style.display="none";
+  player.src=video.url;
+
+  document.getElementById("playerStatus").textContent="Now Playing";
+
+  document.querySelector(".featured").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+function playCurrentVideo(){
+  if(!currentVideo){
+    openSmartlink();
+    selectVideo(videos[0]);
+  }else{
+    player.style.display="block";
+    placeholder.style.display="none";
+    player.src=currentVideo.url;
+  }
+}
+
+function expandPlayer(){
+  const wrap=document.getElementById("playerWrap");
+
+  if(!currentVideo){
+    alert("Pilih video terlebih dahulu.");
+    return;
+  }
+
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+    if(document.exitFullscreen){
+      document.exitFullscreen();
+    }else if(document.webkitExitFullscreen){
+      document.webkitExitFullscreen();
+    }
+    return;
+  }
+
+  if(wrap.requestFullscreen){
+    wrap.requestFullscreen().catch(()=>{
+      fullscreenFallback();
+    });
+  }else if(wrap.webkitRequestFullscreen){
+    wrap.webkitRequestFullscreen();
+  }else{
+    fullscreenFallback();
+  }
+}
+
+function fullscreenFallback(){
+  if(player.webkitEnterFullscreen){
+    player.webkitEnterFullscreen();
+  }else{
+    alert("Browser atau penyedia video tidak mendukung fullscreen melalui tombol ini. Gunakan tombol fullscreen bawaan pemutar video jika tersedia.");
+  }
+}
+
+function toggleFavorite(id){
+  if(favorites.includes(id)){
+    favorites=favorites.filter(item=>item!==id);
+  }else{
+    favorites.push(id);
+  }
+  renderVideos();
+}
+
+function showFavorites(){
+  currentVideos=videos.filter(video=>favorites.includes(video.id));
+  currentPage=1;
+  document.getElementById("listTitle").textContent="Favorites";
+  renderVideos();
+}
+
+function showAll(){
+  currentVideos=[...videos];
+  currentPage=1;
+  document.getElementById("listTitle").textContent="All Videos";
+  document.getElementById("searchInput").value="";
+  renderVideos();
+}
+
+function filterCategory(category){
+  currentVideos=videos.filter(video=>video.category===category);
+  currentPage=1;
+  document.getElementById("listTitle").textContent=category+" Videos";
+  document.getElementById("searchInput").value="";
+  renderVideos();
+}
+
+function searchVideos(){
+  const keyword=document.getElementById("searchInput").value.toLowerCase().trim();
+
+  currentVideos=videos.filter(video=>
+    video.title.toLowerCase().includes(keyword)||
+    video.category.toLowerCase().includes(keyword)
+  );
+
+  currentPage=1;
+  document.getElementById("listTitle").textContent=
+    keyword?"Search Results":"All Videos";
+  renderVideos();
+}
+
+function resetFavorites(){
+  if(confirm("Hapus semua video favorit?")){
+    favorites=[];
+    showAll();
+  }
+}
+
+function toggleCompact(){
+  compactMode=!compactMode;
+  grid.style.gap=compactMode?"8px":"18px";
+}
+
+renderVideos();
+</script>
 
 </body>
 </html>
