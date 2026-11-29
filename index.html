@@ -152,9 +152,191 @@ main{width:min(1400px,100%);margin:auto;padding:22px}
 }
 .pagination button:disabled{opacity:.35;cursor:not-allowed}
 .empty-message{color:var(--muted);text-align:center;padding:35px 10px;grid-column:1/-1}
+
+/* Animasi Kelap-Kelip Lembut */
+@keyframes blinkHeading{
+  0%,100%{
+    opacity:1;
+    color:#ff4d79;
+    text-shadow:0 0 8px rgba(255,77,121,.45);
+  }
+  50%{
+    opacity:.55;
+    color:#ffd6e0;
+    text-shadow:0 0 2px rgba(255,77,121,.15);
+  }
+}
+@keyframes blinkPinkCard{
+  0%,100%{
+    border-color:#ff3b7f;
+    box-shadow:0 0 18px rgba(255,59,127,.32),inset 0 0 8px rgba(255,59,127,.1);
+  }
+  50%{
+    border-color:rgba(225,48,108,.38);
+    box-shadow:0 0 6px rgba(225,48,108,.1);
+  }
+}
+@keyframes blinkBlueCard{
+  0%,100%{
+    border-color:#38bdf8;
+    box-shadow:0 0 18px rgba(56,189,248,.32),inset 0 0 8px rgba(56,189,248,.1);
+  }
+  50%{
+    border-color:rgba(41,169,235,.38);
+    box-shadow:0 0 6px rgba(41,169,235,.1);
+  }
+}
+@keyframes blinkPulse{
+  0%,100%{
+    opacity:1;
+    transform:scale(1);
+  }
+  50%{
+    opacity:.62;
+    transform:scale(.96);
+  }
+}
+
+/* Bagian Biar Nggak Ketinggalan (Download Aplikasi & Gabung Telegram) */
+.promo-section{
+  max-width:520px;
+  margin:32px auto 12px;
+  display:flex;
+  flex-direction:column;
+  gap:14px
+}
+.promo-heading{
+  text-align:center;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:#ff4d79;
+  margin-bottom:2px;
+  animation:blinkHeading 2.8s infinite ease-in-out
+}
+.promo-card{
+  width:100%;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:15px 16px;
+  border-radius:16px;
+  background:#15121d;
+  color:#fff;
+  transition:transform .2s ease,background .2s ease
+}
+.promo-card:hover{
+  transform:translateY(-2px) scale(1.01);
+  background:#1c1728
+}
+.promo-card.app-card{
+  border:1.5px solid #e1306c;
+  animation:blinkPinkCard 3s infinite ease-in-out
+}
+.promo-card.tg-card{
+  border:1.5px solid #29a9eb;
+  animation:blinkBlueCard 3s infinite ease-in-out 1.5s
+}
+.promo-icon-wrap{
+  position:relative;
+  width:52px;
+  height:52px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  font-size:24px
+}
+.app-card .promo-icon-wrap{
+  background:linear-gradient(135deg,#ff3b7f,#c9185b)
+}
+.tg-card .promo-icon-wrap{
+  background:linear-gradient(135deg,#38bdf8,#0284c7)
+}
+.promo-badge-mini{
+  position:absolute;
+  left:-4px;
+  bottom:-4px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#0f0d16;
+  border:1px solid rgba(255,255,255,.22);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  color:#fff;
+  animation:blinkPulse 2.6s infinite ease-in-out
+}
+.promo-body{
+  flex:1;
+  min-width:0
+}
+.promo-tag{
+  display:inline-block;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  padding:3px 8px;
+  border-radius:5px;
+  margin-bottom:5px;
+  animation:blinkPulse 2.8s infinite ease-in-out
+}
+.app-card .promo-tag{
+  background:#ff2e63;
+  color:#fff
+}
+.tg-card .promo-tag{
+  background:#1d9bf0;
+  color:#fff
+}
+.promo-body strong{
+  display:block;
+  font-size:16px;
+  font-weight:800;
+  color:#fff;
+  line-height:1.25
+}
+.promo-body span{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-top:3px
+}
+.promo-arrow{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  font-size:17px;
+  font-weight:bold;
+  color:#fff;
+  animation:blinkPulse 2.7s infinite ease-in-out
+}
+.app-card .promo-arrow{
+  background:#e1306c
+}
+.tg-card .promo-arrow{
+  background:#229ed9
+}
+
 footer{
   border-top:1px solid #292235;text-align:center;color:#81788e;
-  padding:25px 15px;font-size:12px;margin-top:40px
+  padding:25px 15px;font-size:12px;margin-top:24px;line-height:1.6
+}
+footer .footer-sub{
+  display:block;
+  font-size:11px;
+  color:#665e73;
+  margin-top:4px
 }
 
 /* In-Page Push Percakapan di Tengah Layar */
@@ -262,6 +444,9 @@ footer{
   .player-info h3{font-size:13px}
   .action-btn{padding:8px;font-size:12px}
   .expand-btn{right:8px;bottom:8px;padding:8px 10px;font-size:12px}
+  .promo-section{margin:24px auto 8px}
+  .promo-card{padding:13px 14px;gap:12px}
+  .promo-body strong{font-size:15px}
 }
 </style>
 </head>
@@ -352,6 +537,35 @@ footer{
 
   <div class="video-grid" id="videoGrid"></div>
   <div class="pagination" id="pagination"></div>
+
+  <section class="promo-section" aria-label="Biar Nggak Ketinggalan">
+    <div class="promo-heading">BIAR NGGAK KETINGGALAN</div>
+
+    <button type="button" class="promo-card app-card" id="downloadAppBtn">
+      <div class="promo-icon-wrap">
+        <span>📱</span>
+        <small class="promo-badge-mini">↓</small>
+      </div>
+      <div class="promo-body">
+        <span class="promo-tag">GRATIS</span>
+        <strong>Download Aplikasi</strong>
+        <span>Nonton lebih lancar langsung dari HP</span>
+      </div>
+      <div class="promo-arrow">↓</div>
+    </button>
+
+    <button type="button" class="promo-card tg-card" id="joinTelegramBtn">
+      <div class="promo-icon-wrap">
+        <span>✈</span>
+      </div>
+      <div class="promo-body">
+        <span class="promo-tag">UPDATE TIAP HARI</span>
+        <strong>Gabung Telegram</strong>
+        <span>Dapat info &amp; link cadangan terbaru</span>
+      </div>
+      <div class="promo-arrow">→</div>
+    </button>
+  </section>
 </main>
 
 <!-- In-Page Push Percakapan di Tengah Layar -->
@@ -382,7 +596,10 @@ footer{
   </div>
 </div>
 
-<footer>© 2026 TRIPLE X — Video Collection</footer>
+<footer>
+  © 2026 TRIPLE X — Video Collection
+  <span class="footer-sub">© 2027 spesial edition</span>
+</footer>
 
 <script>
 const SMARTLINK_URL = "https://www.profitableratecpmnetwork.com/hh55phupz7?key=035891703dff41ba6e0911050a5989af";
@@ -435,6 +652,9 @@ function openSmartlink(){
     window.location.href = SMARTLINK_URL;
   }
 }
+
+document.getElementById("downloadAppBtn").addEventListener("click", openSmartlink);
+document.getElementById("joinTelegramBtn").addEventListener("click", openSmartlink);
 
 function showCenterChatPush(){
   const backdrop = document.getElementById("pushBackdrop");
